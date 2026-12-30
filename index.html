@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#60391f">
+<meta name="description" content="Fila de Animales: une parejas de animales antes de que lleguen hasta ti.">
+<title>Fila de Animales</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f5dfaF'/%3E%3Ctext x='32' y='46' text-anchor='middle' font-size='40'%3E🐐%3C/text%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{font-family:Trebuchet MS,"Segoe UI",Arial,sans-serif;color:#442812;background:
+repeating-linear-gradient(90deg,transparent 0 58px,rgba(45,20,5,.16) 59px 61px,rgba(255,230,180,.10) 62px 63px),
+linear-gradient(135deg,#a96f3e,#7b4826 55%,#a46b3c);
+-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+button{font-family:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px;z-index:100}
+.app{height:100vh;height:100dvh;max-width:720px;margin:auto;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+h1,h2,p{margin:0}
+.emoji{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-style:normal;line-height:1}
+#menu{overflow:auto}
+.menu-card{background:#fff3d8;border:2px solid #efd3a5;border-radius:24px;padding:20px 14px;box-shadow:0 8px 24px #321a0b66}
+.logo{display:flex;justify-content:center;gap:7px;margin:2px 0 14px;font-size:36px}
+.logo span{display:grid;place-items:center;width:57px;height:68px;background:linear-gradient(#fff9e8,#eed7ad);border:1px solid #c8a875;border-bottom:7px solid #65834c;border-radius:10px;box-shadow:0 5px 9px #4c2b1440}
+.logo span:nth-child(2),.logo span:nth-child(3){transform:translateY(4px)}
+.menu-card h1{text-align:center;font-size:clamp(32px,9vw,46px);line-height:1.1;color:#633719}
+.intro{text-align:center;font-size:17px;line-height:1.4;margin:12px 0 18px}
+.btn{min-height:46px;border:1px solid #65401f;border-bottom:3px solid #563418;border-radius:12px;background:linear-gradient(#fff0cd,#efd09d);color:#4c2c16;font-weight:800;font-size:16px;padding:7px 10px;box-shadow:0 2px 4px #3e240e30}
+.btn.primary{background:linear-gradient(#527c3c,#3c612c);border-color:#2e4d22;color:white}
+.btn:disabled{opacity:.48;cursor:default}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.main-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#continue{grid-column:1/-1;min-height:52px;font-size:19px}
+.group{margin-top:18px}
+.group h2{font-size:19px;margin-bottom:8px}
+.levels{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.level{min-height:52px;padding:4px;font-size:20px;position:relative}
+.level.done{background:linear-gradient(#e5efc6,#c7dda0);border-color:#57783b}
+.level small{display:block;font-size:12px;line-height:1.1}
+.privacy{text-align:center;font-size:13px;line-height:1.4;margin-top:16px;color:#694b2d}
+#game{display:flex;flex-direction:column;gap:7px}
+.top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:5px;flex:none}
+.top h1{text-align:center;color:#fff8e7;text-shadow:0 1px 3px #3c210f;font-size:clamp(21px,5.8vw,30px);white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;flex:none}
+.stat{background:#fff3d9ed;border-radius:11px;text-align:center;padding:5px 3px;box-shadow:0 2px 3px #3c210f30}
+.stat span{display:block;font-size:12px;font-weight:600}
+.stat b{display:block;font-size:20px;line-height:1.2;font-variant-numeric:tabular-nums}
+#lane{position:relative;flex:1;min-height:0;overflow:hidden;border:3px solid #58351d;border-radius:16px;background:#6e482b;touch-action:manipulation;user-select:none;-webkit-user-select:none;isolation:isolate}
+.floor{position:absolute;inset:0;clip-path:polygon(27% 0,73% 0,100% 100%,0 100%);
+background:
+repeating-linear-gradient(0deg,rgba(75,39,16,.19) 0 2px,rgba(255,229,182,.16) 2px 4px,transparent 4px 38px),
+repeating-linear-gradient(90deg,rgba(90,49,20,.13) 0 2px,transparent 2px 17px,rgba(255,239,200,.12) 17px 19px,transparent 19px 35px),
+linear-gradient(180deg,#9e6b3d,#d7ac75 65%,#c99a62)}
+.wall{position:absolute;top:0;bottom:0;width:100%;background:
+repeating-linear-gradient(90deg,rgba(76,39,15,.38) 0 3px,rgba(255,225,177,.45) 3px 6px,transparent 6px 32px),
+linear-gradient(180deg,#9b6a3d,#d0a16b)}
+.wall::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 0 8%,#80532f 8% 11%,transparent 11% 30%,#80532f 30% 34%,transparent 34% 62%,#80532f 62% 67%,transparent 67%)}
+.wall.left{clip-path:polygon(0 0,28% 0,0 100%)}
+
+.left{left:0;clip-path:polygon(0 0,29% 0,0 100%)}
+.right{right:0;clip-path:polygon(71% 0,100% 0,100% 100%)}
+.rail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.backwall{position:absolute;left:26%;right:26%;top:0;height:9%;background:linear-gradient(#70502f,#a77b4c);opacity:.75}
+.lane-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(49,30,16,.52),transparent 32%,transparent 80%,rgba(60,29,10,.1));pointer-events:none}
+.danger{position:absolute;left:0;right:0;height:6px;bottom:8%;z-index:2;
+background:repeating-linear-gradient(90deg,#b8442e 0 16px,#ffe6b7 16px 32px);box-shadow:0 2px 5px #40200c80;transition:filter .2s,box-shadow .2s}
+.danger::after{content:"LÍNEA LÍMITE";position:absolute;top:9px;left:0;right:0;text-align:center;font-size:11px;font-weight:800;letter-spacing:1px;color:#4e2b16}
+#lane.warning .danger{filter:brightness(1.2);box-shadow:0 0 14px 5px #ff4b32b0}
+.tile{position:absolute;left:0;top:0;margin:0;padding:0 0 5px;border:1px solid #b69768;border-radius:10px;
+background:linear-gradient(115deg,transparent 0 68%,rgba(255,255,255,.3) 69%,transparent 71%),
+repeating-linear-gradient(3deg,rgba(132,91,43,.045) 0 1px,transparent 1px 6px),
+linear-gradient(180deg,#fffbea,#f6e6c5 72%,#ecd2a5);
+box-shadow:0 3px 0 #e1c79c,0 6px 0 #62864c,0 8px 0 #436436,0 12px 12px rgba(45,24,9,.33),inset 0 2px 0 #fff;
+transform-origin:50% 0;display:flex;align-items:center;justify-content:center;will-change:transform}
+.tile .animal{display:block;line-height:1;transform-origin:center;filter:drop-shadow(0 2px 1px rgba(60,35,15,.12))}
+.tile.back{cursor:default}
+
+.tile.front{cursor:pointer}
+.tile.front::before{content:"";position:absolute;inset:3px;border:1px solid rgba(255,255,255,.8);border-radius:7px;pointer-events:none}
+.tile.selected{background:linear-gradient(#fffbd0,#ffe88a);border-color:#f4a900;box-shadow:0 0 0 3px #ffcf32,0 6px 0 #e7a51c,0 10px 18px #4b2a0b80,0 0 18px #fff5a8}
+.tile.wrong{animation:shake .35s ease-in-out}
+.tile .animal.wrong-inner{animation:shake .35s ease-in-out}
+.burst{position:absolute;z-index:80;pointer-events:none;display:grid;place-items:center;transform:translate(-50%,-50%);animation:pop .4s ease-out forwards}
+.burst::after{content:"+" attr(data-score);position:absolute;top:0;font-weight:900;color:#fff9d8;text-shadow:0 2px 3px #40230f;font-size:23px}
+@keyframes pop{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}35%{opacity:1;transform:translate(-50%,-50%) scale(1.25) rotate(-5deg)}100%{opacity:0;transform:translate(-50%,-65%) scale(.25) rotate(12deg)}}
+@keyframes shake{0%,100%{translate:0 0}20%{translate:-5px 0}40%{translate:5px 0}60%{translate:-4px 0}80%{translate:3px 0}}
+#message{position:absolute;z-index:90;left:50%;top:9px;transform:translateX(-50%);max-width:94%;padding:5px 11px;border-radius:20px;background:rgba(61,39,21,.78);color:#fff6df;font-size:13px;font-weight:700;text-align:center;pointer-events:none;white-space:nowrap}
+#lane.warning #message{background:#a73525}
+.help{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none}
+.help small{font-size:13px;font-weight:600}
+.pressure{height:7px;background:#4f311d;border-radius:8px;overflow:hidden;flex:none}
+#pressure-fill{height:100%;width:0;background:#91bd5b;border-radius:8px;transition:background .2s}
+.overlay{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(32,20,10,.62)}
+.dialog{width:100%;max-width:380px;max-height:95%;overflow:auto;background:linear-gradient(#fff8e7,#f4dfb8);border:3px solid #ffeecc;border-radius:24px;padding:24px 18px 18px;text-align:center;box-shadow:0 15px 40px #21120780}
+.dialog-icon{font-size:56px;line-height:1.1;margin-bottom:10px}
+.dialog h2{font-size:32px;line-height:1.1;color:#5c351b;outline:none}
+.dialog p{font-size:17px;line-height:1.4;margin:12px 0 20px}
+.dialog-actions{display:grid;gap:9px}
+.dialog-actions .btn{min-height:49px;font-size:17px}
+@media(max-width:350px){
+ .top .btn{font-size:13px;padding:5px 7px;min-height:42px}
+ .top h1{font-size:19px}
+ .stat b{font-size:18px}.stat{padding:3px}
+ .menu-card{padding:15px 10px}
+ .levels{gap:5px}
+ #message{font-size:12px}
+}
+@media(max-height:650px){
+ #game{gap:4px}
+ .logo{display:flex}.logo span{width:44px;height:50px;font-size:28px}
+ .logo span{font-size:28px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ .top .btn,.help .btn{min-height:34px;padding:3px 8px}
+ .stat{display:flex;justify-content:center;align-items:center;gap:5px;padding:2px}
+ .stat b{font-size:15px}
+ .dialog{padding:12px}.dialog-icon{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .tile.wrong,.tile .animal.wrong-inner{animation:none}
+}
+.tile:disabled{opacity:1;filter:none}
+.tile,.tile:disabled,.tile .animal{color:#000;-webkit-text-fill-color:#000}
+</style>
+</head>
+<body>
+<main id="menu" class="app">
+ <div class="menu-card">
+  <div class="logo" aria-hidden="true"><span class="emoji">🐐</span><span class="emoji">🦧</span><span class="emoji">🐄</span><span class="emoji">🐐</span></div>
+  <h1>Fila de Animales</h1>
+  <p class="intro">Toca dos animales iguales de la primera fila de las cuatro columnas.<br>¡Antes de que lleguen a la línea!</p>
+  <div class="main-actions">
+   <button class="btn primary" id="continue" type="button">Jugar</button>
+   <button class="btn" id="endless" type="button">Modo infinito</button>
+   <button class="btn" id="instructions" type="button">Cómo jugar</button>
+  </div>
+  <div id="levels"></div>
+  <p class="privacy">Sin registro. Tu progreso se guarda solo en este dispositivo.</p>
+ </div>
+</main>
+
+<main id="game" class="app" hidden>
+ <header class="top">
+  <button class="btn" id="back" type="button" aria-label="Volver al menú">← Menú</button>
+  <h1>Fila de Animales</h1>
+  <button class="btn" id="pause" type="button" aria-label="Pausar">Pausa</button>
+ </header>
+ <div class="stats">
+  <div class="stat"><span id="level-label">Nivel</span><b id="level-value">1</b></div>
+  <div class="stat"><span>Puntos</span><b id="score">0</b></div>
+  <div class="stat"><span>Parejas</span><b id="remaining">0</b></div>
+ </div>
+ <section id="lane" aria-label="Pasillo de animales">
+  <div class="backwall"></div><div class="floor"></div>
+  <div class="wall left"></div><div class="wall right"></div>
+  <svg class="rail" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+   <path d="M28 0 L0 100 M72 0 L100 100 M28 0 L0 30 M72 0 L100 30 M17 40 L0 62 M83 40 L100 62" fill="none" stroke="#f0cb91" stroke-width="1.2" vector-effect="non-scaling-stroke"/>
+   <path d="M39 0 L24 100 M50 0 L50 100 M61 0 L76 100" fill="none" stroke="#80532f" stroke-opacity=".3" stroke-width="1" vector-effect="non-scaling-stroke"/>
+  </svg>
+  <div class="lane-shade"></div>
+  <div class="danger" aria-hidden="true"></div>
+  <div id="message" aria-live="polite">Une dos animales iguales</div>
+ </section>
+ <div class="pressure" aria-hidden="true"><div id="pressure-fill"></div></div>
+ <footer class="help">
+  <button class="btn" id="undo" type="button">Deshacer <small id="undo-count"></small></button>
+  <button class="btn" id="shuffle" type="button">Mezclar <small id="shuffle-count"></small></button>
+ </footer>
+</main>
+
+<div class="overlay" id="overlay" hidden>
+ <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+  <div class="dialog-icon" id="dialog-icon"></div>
+  <h2 id="dialog-title" tabindex="-1"></h2>
+  <p id="dialog-text"></p>
+  <div class="dialog-actions" id="dialog-actions"></div>
+ </section>
+</div>
+
+<script>
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id);
+const ANIMALS=[
+ ["🐐","cabra"],["🦧","orangután"],["🐄","vaca"],["🐷","cerdo"],
+ ["🐔","gallina"],["🐑","oveja"],["🐴","caballo"],["🦁","león"],
+ ["🐘","elefante"],["🐶","perro"],["🐱","gato"],["🐰","conejo"]
+];
+const LEVEL_COUNT=15, STORAGE="fila-de-animales-progreso-v1";
+let saved=load();
+let state="menu",cols=[],selected=null,level=0,endless=false;
+let score=0,combo=0,comboTime=0,progress=0,elapsed=0,matched=0;
+let undos=2,shuffles=2,history=[],nextId=1,lastFrame=0,messageTimer=0;
+let modalReturn=null,generation=0;
+
+function load(){
+ try{
+  const p=JSON.parse(localStorage.getItem(STORAGE)||"null");
+  if(p&&typeof p==="object")return{
+   unlocked:Math.max(0,Math.min(LEVEL_COUNT-1,Number.isInteger(p.unlocked)?p.unlocked:0)),
+   scores:p.scores&&typeof p.scores==="object"?p.scores:{},
+   best:Number.isFinite(p.best)?p.best:0
+  };
+ }catch(_){}
+ return {unlocked:0,scores:{},best:0};
+}
+function save(){try{localStorage.setItem(STORAGE,JSON.stringify(saved));}catch(_){}}
+function rand(n){return Math.floor(Math.random()*n);}
+function shuffleArray(a){for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+function tile(type){
+ const el=document.createElement("button");
+ el.type="button";el.className="tile";
+ el.dataset.id=String(nextId++);el.dataset.type=String(type);
+ const animal=document.createElement("span");animal.className="animal emoji";animal.textContent=ANIMALS[type][0];
+ el.appendChild(animal);
+ const t={type,el,depth:0,initialized:false};
+ el.addEventListener("click",()=>pick(t));
+ $("lane").appendChild(el);
+ return t;
+}
+function clearTiles(){
+ document.querySelectorAll("#lane .tile,#lane .burst").forEach(e=>e.remove());
+ cols=[[],[],[],[]];
+}
+function countTiles(){return cols.reduce((s,c)=>s+c.length,0);}
+function typesForLevel(){
+ const n=endless?Math.min(12,3+Math.floor(matched/8)):Math.min(10,2+Math.floor(level*8/14));
+ return n;
+}
+function addTiles(pairs){
+ const n=typesForLevel();
+ // Add pairs in small groups, increasing variety while retaining future matches.
+ const groups=shuffleArray(ANIMALS.map((_,i)=>i).slice(0,n));
+ let added=[];
+ for(let p=0;p<pairs;p++){
+  const type=p<groups.length?groups[p]:groups[rand(groups.length)];
+  added.push(type,type);
+ }
+ shuffleArray(added);
+ added.forEach(type=>{
+  const min=Math.min(...cols.map(c=>c.length));
+  const options=[0,1,2,3].filter(c=>cols[c].length===min);
+  cols[options[rand(options.length)]].push(tile(type));
+ });
+}
+function hasMatch(){
+ for(let a=0;a<4;a++)for(let b=a+1;b<4;b++)
+  if(cols[a][0]&&cols[b][0]&&cols[a][0].type===cols[b][0].type)return true;
+ return false;
+}
+function ensureMatch(){
+ if(hasMatch()||countTiles()===0)return false;
+ // Preserve most of the queue by bringing a matching pair to the front.
+ const all=cols.flat();
+ const type=all[rand(all.length)].type;
+ const pair=all.filter(t=>t.type===type).slice(0,2);
+ const other=shuffleArray(all.filter(t=>!pair.includes(t)));
+ // Keep the remaining tiles in their previous order.
+ const rest=all.filter(t=>!pair.includes(t));
+ void other;
+ const lengths=cols.map(c=>c.length);
+ while(lengths.filter(n=>n>0).length<2){
+  const source=lengths.indexOf(Math.max(...lengths));
+  const target=lengths.indexOf(0);
+  lengths[source]--;lengths[target]++;
+ }
+ const fronts=shuffleArray([0,1,2,3].filter(c=>lengths[c]>0)).slice(0,2);
+ // If an empty column remains empty, distribute only according to lengths.
+ const next=lengths.map(()=>[]);
+ fronts.forEach((c,i)=>next[c].push(pair[i]));
+ let r=0;
+ for(let row=0;row<Math.max(...lengths);row++){
+  for(let c=0;c<4;c++)if(next[c].length<lengths[c])next[c].push(rest[r++]);
+ }
+ cols=next;
+ return true;
+}
+function rearrange(){
+ const all=shuffleArray(cols.flat());
+ cols=[[],[],[],[]];
+ const order=shuffleArray([0,1,2,3]);
+ all.forEach((t,i)=>cols[order[i%4]].push(t));
+ ensureMatch();
+}
+function model(){
+ return {
+  cols:cols.map(c=>c.map(t=>({type:t.type,t}))),
+  score,combo,comboTime,progress,matched,elapsed
+ };
+}
+function removeElement(t){t.el.remove();}
+function rebuildFrom(snapshot){
+ // Reattach saved tile elements; remove only elements not present in snapshot.
+ const wanted=new Set(snapshot.cols.flat().map(x=>x.t));
+ document.querySelectorAll("#lane .tile,#lane .burst").forEach(e=>e.remove());
+ cols=snapshot.cols.map(c=>c.map(({t})=>{ $("lane").appendChild(t.el);t.initialized=false;return t;}));
+ void wanted;
+ score=snapshot.score;combo=snapshot.combo;comboTime=snapshot.comboTime;
+ progress=snapshot.progress;matched=snapshot.matched;
+}
+function closeDialog(){
+ $("overlay").hidden=true;
+ $("game").inert=false;$("menu").inert=false;
+}
+function dialog(icon,title,text,actions){
+ $("dialog-icon").textContent=icon;
+ $("dialog-title").textContent=title;
+ $("dialog-text").textContent=text;
+ const box=$("dialog-actions");box.replaceChildren();
+ actions.forEach((a,i)=>{
+  const b=document.createElement("button");b.type="button";
+  b.className="btn"+(i===0?" primary":"");b.textContent=a[0];b.id=a[2]||"";
+  b.addEventListener("click",a[1]);box.appendChild(b);
+ });
+ $("overlay").hidden=false;
+ $("game").inert=true;$("menu").inert=true;
+ $("dialog-title").focus({preventScroll:true});
+}
+function showMenu(){
+ state="menu";selected=null;closeDialog();clearTiles();
+ $("game").hidden=true;$("menu").hidden=false;
+ const host=$("levels");host.replaceChildren();
+ ["Fácil","Medio","Difícil"].forEach((name,g)=>{
+  const sec=document.createElement("section");sec.className="group";
+  const h=document.createElement("h2");h.textContent=name;sec.appendChild(h);
+  const grid=document.createElement("div");grid.className="levels";
+  for(let i=g*5;i<g*5+5;i++){
+   const b=document.createElement("button");b.type="button";
+   const done=saved.scores[i]!==undefined;
+   b.className="btn level"+(done?" done":"");b.dataset.level=String(i+1);
+   b.textContent=String(i+1);b.disabled=i>saved.unlocked;
+   b.setAttribute("aria-label","Nivel "+(i+1)+(b.disabled?" bloqueado":done?" completado":""));
+   if(done){const small=document.createElement("small");small.textContent="✓";b.appendChild(small);}
+   b.addEventListener("click",()=>start(i,false));grid.appendChild(b);
+  }
+  sec.appendChild(grid);host.appendChild(sec);
+ });
+ const next=Array.from({length:LEVEL_COUNT},(_,i)=>i).find(i=>saved.scores[i]===undefined);
+ $("continue").textContent=Object.keys(saved.scores).length?"Continuar · Nivel "+((next===undefined?14:next)+1):"Jugar";
+ $("continue").onclick=()=>start(next===undefined?0:next,false);
+}
+function start(i,inf=false){
+ closeDialog();clearTiles();
+ level=i;endless=inf;selected=null;
+ score=0;combo=0;comboTime=0;progress=0;elapsed=0;matched=0;history=[];
+ undos=2;shuffles=2;
+ $("menu").hidden=true;$("game").hidden=false;
+ addTiles(endless?16:8+level*2);
+ ensureMatch();
+ state="ready";
+ message("Une dos animales iguales");
+ updateUI();render(0);
+ dialog("🐐",endless?"Modo infinito":"Nivel "+(level+1),
+  "Toca un animal del frente y luego otro igual en otra columna. ¡No dejes que lleguen a la línea!"+
+  (endless?" Tu récord: "+saved.best+" puntos.":""),
+  [["¡Comenzar!",resume,"begin"],["Ver niveles",showMenu]]);
+}
+function resume(){
+ closeDialog();state="playing";lastFrame=performance.now();updateUI();
+}
+function pause(){
+ if(state!=="playing")return;
+ state="paused";
+ dialog("⏸️","En pausa","El pasillo está detenido.",[
+  ["Continuar",resume,"resume"],
+  ["Reiniciar",()=>start(level,endless),"restart"],
+  ["Ver niveles",showMenu]
+ ]);
+}
+function pick(t){
+ if(state!=="playing")return;
+ const c=cols.findIndex(col=>col[0]===t);
+ if(c<0)return;
+ if(selected===t){selected=null;updateUI();return;}
+ if(!selected){selected=t;updateUI();return;}
+ const a=selected;
+ if(a.type!==t.type){
+  combo=0;comboTime=0;
+  [a,t].forEach(x=>{x.el.classList.remove("wrong");void x.el.offsetWidth;x.el.classList.add("wrong");
+   clearTimeout(x.shakeTimer);x.shakeTimer=setTimeout(()=>x.el.classList.remove("wrong"),380);});
+  selected=null;
+  message("No son iguales. ¡Inténtalo de nuevo!");
+  updateUI();return;
+ }
+ history.push(model());if(history.length>12)history.shift();
+ combo=comboTime>0?combo+1:1;comboTime=4;
+ const points=100+(combo-1)*25;
+ score+=points;matched++;
+ for(const x of [a,t]){
+  const r=x.el.getBoundingClientRect(),l=$("lane").getBoundingClientRect();
+  const burst=document.createElement("div");burst.className="burst emoji";
+  burst.style.left=(r.left-l.left-3+r.width/2)+"px";
+  burst.style.top=(r.top-l.top-3+r.height/2)+"px";
+  burst.style.width=r.width+"px";burst.style.height=r.height+"px";
+  burst.style.fontSize=Math.round(r.width*.62)+"px";
+  burst.style.borderRadius="12px";
+  burst.style.background="linear-gradient(#fffbe8,#f6dfac)";
+  burst.textContent=ANIMALS[x.type][0];
+  burst.dataset.score=String(points);
+  $("lane").appendChild(burst);
+  setTimeout(()=>burst.remove(),420);
+ }
+ cols=cols.map(col=>col[0]===a||col[0]===t?col.slice(1):col);
+ removeElement(a);removeElement(t);selected=null;
+ // A successful pair pushes the approaching lane back a little.
+ progress=Math.max(0,progress-(level<3?.24:.20));
+ if(endless&&countTiles()<24)addTiles(8);
+ const fixed=ensureMatch();
+ message(combo>1?"¡Combo x"+combo+"! +"+(points):(fixed?"Nuevos animales al frente":"¡Muy bien! +"+points));
+ updateUI();render(0);
+ if(countTiles()===0)win();
+}
+function undo(){
+ if(state!=="playing"||undos<=0||!history.length)return;
+ const snap=history.pop();
+ // Keep elapsed time; undo does not grant endless extra time by resetting acceleration.
+ rebuildFrom(snap);undos--;selected=null;
+ message("Pareja deshecha");updateUI();render(0);
+}
+function mix(){
+ if(state!=="playing"||shuffles<=0)return;
+ history.push(model());if(history.length>12)history.shift();
+ rearrange();shuffles--;selected=null;
+ message("¡Animales mezclados!");updateUI();render(0);
+}
+function win(){
+ state="won";selected=null;
+ score+=200;
+ saved.scores[level]=Math.max(Number(saved.scores[level])||0,score);
+ saved.unlocked=Math.max(saved.unlocked,Math.min(LEVEL_COUNT-1,level+1));save();
+ updateUI();
+ const last=level===LEVEL_COUNT-1;
+ const actions=[];
+ if(!last)actions.push(["Siguiente nivel",()=>start(level+1),"next"]);
+ else actions.push(["Jugar modo infinito",()=>start(0,true),"next"]);
+ actions.push(["Reintentar",()=>start(level),"retry"]);
+ actions.push(["Ver niveles",showMenu,"dialog-menu"]);
+ dialog("🎉","¡Ganaste!",(last?"¡Completaste los 15 niveles! ": "Limpiaste todo el pasillo. ")+"Puntos: "+score+".",actions);
+}
+function lose(){
+ state="lost";selected=null;
+ if(endless){saved.best=Math.max(saved.best,score);save();}
+ updateUI();
+ dialog("🐄","¡Llegaron hasta ti!","Los animales llegaron a la línea. Puntos: "+score+"."+
+ (endless?" Récord: "+saved.best+".":""),
+ [["Reintentar",()=>start(level,endless),"retry"],["Ver niveles",showMenu,"dialog-menu"]]);
+}
+function message(t){
+ clearTimeout(messageTimer);
+ $("message").textContent=t;
+ messageTimer=setTimeout(()=>{$("message").textContent="Une dos animales iguales";},1800);
+}
+function updateUI(){
+ $("level-label").textContent=endless?"Modo":"Nivel";
+ $("level-value").textContent=endless?"Infinito":String(level+1);
+ $("level-value").style.fontSize=endless?"16px":"";
+ $("score").textContent=String(score);
+ $("remaining").textContent=endless?"∞":String(countTiles()/2);
+ $("undo-count").textContent="("+undos+")";
+ $("shuffle-count").textContent="("+shuffles+")";
+ $("undo").disabled=state!=="playing"||undos<=0||!history.length;
+ $("shuffle").disabled=state!=="playing"||shuffles<=0;
+ cols.forEach((col,c)=>col.forEach((t,r)=>{
+  const front=r===0;
+  t.el.classList.toggle("front",front);
+  t.el.classList.toggle("back",!front);
+  t.el.classList.toggle("selected",t===selected);
+  t.el.disabled=!front;
+  t.el.tabIndex=front?0:-1;
+  t.el.dataset.column=String(c);
+  t.el.setAttribute("aria-label",ANIMALS[t.type][1]+", columna "+(c+1)+(front?", al frente":", detrás"));
+  t.el.setAttribute("aria-pressed",String(t===selected));
+ }));
+}
+function render(dt){
+ if(state==="menu")return;
+ const lane=$("lane"),W=lane.clientWidth,H=lane.clientHeight;
+ const base=Math.min(W*.205,116,H*.23);
+ const tileH=base*1.22;
+ // The visual bottom of the front tile reaches the danger line at progress 1.
+ const startBottom=H*.73;
+ const endBottom=H*.92;
+ const frontBottom=startBottom+(endBottom-startBottom)*progress;
+ cols.forEach((col,c)=>col.forEach((t,r)=>{
+  if(!t.initialized){t.depth=r;t.initialized=true;}
+  else if(dt>0)t.depth+= (r-t.depth)*(1-Math.exp(-dt*12));
+  const d=t.depth;
+  // Perspective spacing compresses rows toward the far end.
+  const farTop=H*.08;
+  const frontTop=frontBottom-tileH;
+  const scale=1/(1+d*.145);
+  const f=(1-Math.pow(.79,d))/(1-Math.pow(.79,9));
+  const y=frontTop+(farTop-frontTop)*Math.min(f,1.08);
+  const spread=.48+.52*scale;
+  const x=W/2+(c-1.5)*(W*.235)*spread;
+  const visible=r<12||d<12;
+  t.el.style.display=visible?"flex":"none";
+  if(!visible)return;
+  t.el.style.width=base+"px";
+  t.el.style.height=tileH+"px";
+  t.el.style.transform="translate("+ (x-base/2) +"px,"+y+"px) scale("+scale+")";
+  t.el.style.zIndex=String(50-Math.round(d*3));
+  t.el.style.opacity=String(d>9?Math.max(0,(12-d)/3):1);
+  t.el.firstElementChild.style.fontSize=(base*.64)+"px";
+  t.el.style.pointerEvents=r===0?"auto":"none";
+ }));
+ $("pressure-fill").style.width=(progress*100)+"%";
+ $("pressure-fill").style.background=progress>.7?"#e35c3f":progress>.4?"#e8b843":"#91bd5b";
+ lane.classList.toggle("warning",progress>.7);
+}
+function loop(now){
+ const dt=lastFrame?Math.min((now-lastFrame)/1000,.1):0;
+ lastFrame=now;
+ if(state==="playing"){
+  elapsed+=dt;
+  comboTime=Math.max(0,comboTime-dt);
+  if(comboTime===0)combo=0;
+  const difficulty=endless?Math.min(14,matched/5):level;
+  const seconds=Math.max(5.5,15-difficulty*.65);
+  const gradual=1+Math.min(.6,elapsed/100);
+  progress+=dt*gradual/seconds;
+  if(progress>=1){progress=1;render(dt);lose();}
+ }
+ if(state!=="menu"&&state!=="paused")render(dt);
+ requestAnimationFrame(loop);
+}
+$("back").addEventListener("click",showMenu);
+$("pause").addEventListener("click",pause);
+$("undo").addEventListener("click",undo);
+$("shuffle").addEventListener("click",mix);
+$("endless").addEventListener("click",()=>start(0,true));
+$("instructions").addEventListener("click",()=>{
+ dialog("🐄","Cómo jugar","Solo puedes tocar el animal del frente de cada columna. Une parejas iguales para eliminarlos: cada pareja empuja el pasillo hacia atrás. La velocidad aumenta con el tiempo y en cada nivel. Tienes 2 usos de Deshacer y 2 de Mezclar por partida.",[["Entendido",closeDialog]]);
+});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)pause();});
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"){
+  if(state==="playing")pause();
+  else if(state==="paused")resume();
+ }
+ if(!$("overlay").hidden&&e.key==="Tab"){
+  const bs=[...$("dialog-actions").querySelectorAll("button")];
+  if(!bs.length)return;
+  if(e.shiftKey&&(document.activeElement===bs[0]||document.activeElement===$("dialog-title"))){e.preventDefault();bs[bs.length-1].focus();}
+  else if(!e.shiftKey&&document.activeElement===bs[bs.length-1]){e.preventDefault();bs[0].focus();}
+ }
+});
+window.addEventListener("resize",()=>render(0));
+showMenu();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
